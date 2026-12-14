@@ -201,6 +201,7 @@
 	SETUP_EVENT(AllowCommand,             MANAGED_BIT | CONTROL_BIT)
 	SETUP_EVENT(AllowUnitCreation,        MANAGED_BIT | CONTROL_BIT)
 	SETUP_EVENT(AllowUnitTransfer,        MANAGED_BIT | CONTROL_BIT)
+	SETUP_EVENT(AllowWorkerTask,          MANAGED_BIT | CONTROL_BIT)
 	SETUP_EVENT(AllowUnitBuildStep,       MANAGED_BIT | CONTROL_BIT)
 	SETUP_EVENT(AllowUnitCaptureStep,     MANAGED_BIT | CONTROL_BIT)
 	SETUP_EVENT(AllowUnitTransport,       MANAGED_BIT | CONTROL_BIT)

@@ -295,6 +295,26 @@ bool CEventHandler::AllowUnitCaptureStep(const CUnit* builder, const CUnit* unit
 	return ControlIterateDefTrue(listAllowUnitCaptureStep, &CEventClient::AllowUnitCaptureStep, builder, unit, part);
 }
 
+std::pair <bool, bool> CEventHandler::AllowWorkerTask(const CUnit* builder, float builderSpeed, int cmdID, const CSolidObject* target)
+{
+	ZoneScoped;
+
+	bool allow = true;
+	bool drop = true;
+
+	for (size_t i = 0; i < listAllowWorkerTask.size(); ) {
+		const auto ec = listAllowWorkerTask[i];
+		const auto [a, d] = ec->AllowWorkerTask(builder, builderSpeed, cmdID, target);
+		allow &= a;
+		drop  &= d;
+
+		// the call-in may remove itself from the list
+		i += (i < listAllowWorkerTask.size() && ec == listAllowWorkerTask[i]);
+	}
+
+	return {allow, drop};
+}
+
 bool CEventHandler::AllowUnitTransport(const CUnit* transporter, const CUnit* transportee)
 {
 	ZoneScoped;

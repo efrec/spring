@@ -38,11 +38,13 @@
 #include "Game/WordCompletion.h"
 #include "Sim/Misc/GlobalSynced.h"
 #include "Sim/Misc/TeamHandler.h"
+#include "Sim/Features/Feature.h"
 #include "Sim/Features/FeatureDef.h"
 #include "Sim/Features/FeatureDefHandler.h"
 #include "Sim/Units/BuildInfo.h"
 #include "Sim/Units/UnitDef.h"
 #include "Sim/Units/UnitDefHandler.h"
+#include "Sim/Units/UnitHandler.h"
 #include "Sim/Units/Scripts/CobInstance.h"
 #include "Sim/Units/Scripts/LuaUnitScript.h"
 #include "Sim/Weapons/Weapon.h"
@@ -805,6 +807,50 @@ bool CSyncedLuaHandle::AllowUnitCaptureStep(const CUnit* builder, const CUnit* u
 	const bool allow = luaL_optboolean(L, -1, true);
 	lua_pop(L, 1);
 	return allow;
+}
+
+
+/*** Called before any internally generated worker tasks from Fight, Patrol, Guard, area orders, or to prepare a build site.
+ *
+ * A disallowed target is skipped. An area command that does not find anything else finishes, regardless of dropOrder.
+ * A build order whose site is blocked by a disallowed target finishes, unless disallowed with dropOrder=false.
+ *
+ * @function SyncedCallins:AllowWorkerTask
+ * @param builderID UnitID
+ * @param builderTeam TeamID
+ * @param builderSpeed number the builder's speed for this task, per second
+ * @param cmdID CMD the task's command; CMD.REPAIR for both repair and assist
+ * @param targetID integer unitID, or featureID + Game.maxUnits for a feature
+ * @return boolean allow
+ * @return boolean dropOrder when allow=false, whether the target also is blocked fully
+ */
+std::pair <bool, bool> CSyncedLuaHandle::AllowWorkerTask(const CUnit* builder, float builderSpeed, int cmdID, const CSolidObject* target)
+{
+	RECOIL_DETAILED_TRACY_ZONE;
+	LUA_CALL_IN_CHECK(L, true);
+	luaL_checkstack(L, 7, __func__);
+
+	static const LuaHashString cmdStr(__func__);
+	if (!cmdStr.GetGlobalFunc(L))
+		return {true, true}; // the call is not defined
+
+	const CFeature* feature = dynamic_cast<const CFeature*>(target);
+
+	lua_pushnumber(L, builder->id);
+	lua_pushnumber(L, builder->team);
+	lua_pushnumber(L, builderSpeed);
+	lua_pushnumber(L, cmdID);
+	lua_pushnumber(L, (feature != nullptr)? (feature->id + unitHandler.MaxUnits()): target->id);
+
+	// call the function
+	if (!RunCallIn(L, cmdStr, 5, 2))
+		return {true, true};
+
+	// get the results
+	const bool allow = luaL_optboolean(L, -2, true);
+	const bool  drop = luaL_optboolean(L, -1, true);
+	lua_pop(L, 2);
+	return {allow, drop};
 }
 
 

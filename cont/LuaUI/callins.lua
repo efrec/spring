@@ -118,6 +118,7 @@ CallInsList = {
 	"AllowUnitTransfer",
 	"AllowUnitBuildStep",
 	"AllowUnitCaptureStep",
+	"AllowWorkerTask",
 	"AllowFeatureCreation",
 	"AllowFeatureBuildStep",
 	"AllowResourceLevel",
