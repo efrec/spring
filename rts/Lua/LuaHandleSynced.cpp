@@ -812,7 +812,7 @@ bool CSyncedLuaHandle::AllowUnitCaptureStep(const CUnit* builder, const CUnit* u
 
 /*** Called before any internally generated worker tasks from Fight, Patrol, Guard, area orders, or to prepare a build site.
  *
- * A disallowed target is skipped. An area command that does not find anything else finishes, regardless of dropOrder.
+ * A disallowed target is skipped. An area command that does not find anything finishes only when dropOrder=true.
  * A build order whose site is blocked by a disallowed target finishes, unless disallowed with dropOrder=false.
  *
  * @function SyncedCallins:AllowWorkerTask
