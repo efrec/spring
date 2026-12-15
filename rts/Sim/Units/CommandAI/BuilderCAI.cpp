@@ -598,7 +598,7 @@ void CBuilderCAI::ReclaimFeature(CFeature* f)
 	}
 }
 
-bool CBuilderCAI::AllowWorkerTask(int cmdID, const CSolidObject* target) const
+bool CBuilderCAI::AllowWorkerTask(int cmdID, const CSolidObject* target)
 {
 	RECOIL_DETAILED_TRACY_ZONE;
 	float builderSpeed = 0.0f;
@@ -1470,7 +1470,7 @@ bool CBuilderCAI::ReclaimObject(CSolidObject* object) {
 }
 
 
-int CBuilderCAI::FindReclaimTarget(const float3& pos, float radius, unsigned char cmdopt, ReclaimOption recoptions, float bestStartDist) const
+int CBuilderCAI::FindReclaimTarget(const float3& pos, float radius, unsigned char cmdopt, ReclaimOption recoptions, float bestStartDist)
 {
 	RECOIL_DETAILED_TRACY_ZONE;
 	const bool noResCheck   = recoptions & REC_NORESCHECK;
